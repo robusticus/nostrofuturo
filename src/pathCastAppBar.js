@@ -1,3 +1,4 @@
+import { predictiveUrl, projectLinks } from './projectLinks';
 import './index.css';
 import * as React from 'react';
 import Box from '@mui/material/Box';
@@ -26,7 +27,10 @@ const theme = createTheme({
 });
 
 const drawerWidth = 240;
-const navItems = ['Securities', 'Sports', 'Media', 'Contact'];
+const navItems = [
+    ['Predictive AI', predictiveUrl],
+    ...Object.entries(projectLinks),
+];
 
 // Responsive Menu
 function PathCastAppBar() {
@@ -39,9 +43,9 @@ function PathCastAppBar() {
   const drawer = (
     <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
       <List>
-        {navItems.map((item) => (
+        {navItems.map(([item, href]) => (
           <ListItem key={item} disablePadding>
-            <ListItemButton sx={{ textAlign: 'center' }} href={'#' + item}>
+            <ListItemButton sx={{ textAlign: 'center' }} href={href}>
               <ListItemText primary={item} />
             </ListItemButton>
           </ListItem>
@@ -52,19 +56,19 @@ function PathCastAppBar() {
 
   return (
     <ThemeProvider theme={theme}>
-        <Toolbar>
+        <Toolbar component="nav" aria-label="Main navigation">
             <IconButton
             color="inherit"
             aria-label="open drawer"
             edge="start"
             onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: { xs: 'flex', sm: 'flex', md: 'none' }, margin: '0px' }}
+            sx={{ mr: 2, display: { xs: 'flex', sm: 'flex', lg: 'none' }, margin: '0px' }}
             >
             <MenuIcon />
             </IconButton>
-            <Box sx={{ display: { xs: 'none', sm: 'none', md: 'flex' } }}>
-            {navItems.map((item) => (
-                <Button key={item} sx={{ color: 'black' }} href={'#' + item}>
+            <Box sx={{ display: { xs: 'none', sm: 'none', lg: 'flex' } }}>
+            {navItems.map(([item, href]) => (
+                <Button key={item} sx={{ color: 'black' }} href={href}>
                 {item}
                 </Button>
             ))}
@@ -78,7 +82,7 @@ function PathCastAppBar() {
             keepMounted: true, // Better open performance on mobile.
             }}
             sx={{
-            display: { xs: 'block', sm: 'block', md: 'none' },
+            display: { xs: 'block', sm: 'block', lg: 'none' },
             '& .MuiDrawer-paper': {
                 boxSizing: 'border-box',
                 width: drawerWidth,
@@ -92,3 +96,4 @@ function PathCastAppBar() {
 }
 
 export default PathCastAppBar;
+

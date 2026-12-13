@@ -45,9 +45,12 @@ a {
     background-color: whitesmoke;
 }
 
+:root {
+    --header-background: #E4E7EC;
+}
 .Header {
     height: 80px;
-    background-color: #E5EAF8;
+    background-color: var(--header-background);
     display: flex;
     padding-left: 25px;
     padding-right: 25px;
@@ -61,19 +64,26 @@ a {
 }
 
 .Footer {
-    height: 90px;
-    background-color:#E5EAF8;
-    display: flex;
-    font-size: .5em;
-    justify-content: center;
-    flex-direction: column;
+    padding: 24px clamp(24px, 5vw, 80px);
+    background-color: var(--header-background);
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+.FooterNav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.FooterNotice {
+    font-size: 8px;
     text-align: center;
 }
 
 .Footer p {
-    text-align: center;
-    margin-top: 0px;
-    margin-bottom: 0px;
+    margin: 0;
 }
 
 .Synopsis {
@@ -95,9 +105,6 @@ a {
     text-align: center;
 }
 
-.Sports {
-    background-color: lightblue;
-}
 
 .Consulting {
     background-color: lightslategray;
@@ -227,3 +234,43 @@ a {
     }
 }
 
+
+body { margin: 0; color: #162838; }
+.Container > .MuiGrid-container { width: 100%; }
+.Synopsis {
+    padding: clamp(54px, 7vw, 110px) 7vw;
+    text-align: left;
+    color: #fff;
+    background: linear-gradient(90deg, #020912c9, transparent 78%), url('./forecast-terrain.png') center 38% / cover #020912;
+}
+.Synopsis h1 {
+    max-width: 15ch;
+    margin: 0 0 30px;
+    font: normal clamp(42px, 5.5vw, 86px)/1.02 Georgia, serif;
+    letter-spacing: -.045em;
+}
+.Synopsis em { color: #ffd0a6; }
+.Synopsis a {
+    display: inline-flex;
+    gap: 24px;
+    align-items: center;
+    padding: 12px 18px;
+    background: #ffce9f;
+    color: #16202c;
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+    border-radius: 4px;
+}
+.Synopsis a:hover { background: #ffe5c9; }
+.Dashboard { padding-block: 36px; background-color: #edf2f6; }
+.DashboardHeader h2 { font-size: clamp(29px, 3vw, 48px); line-height: 1.1; margin-top: 0; }
+.DashboardHeader h3 { font-size: 1rem; font-weight: 450; margin: 14px auto 28px; max-width: 75ch; }
+.Dashboard.Sports { background-color: var(--header-background); }
+.Consulting { background-color: #cbd9e4; }
+.DashboardCardContainer { background: transparent; border-color: transparent; }
+.DashboardCard, .ChartContainerInner { background: white; border: 1px solid #c4d2de; border-radius: 8px; }
+@media (max-width: 600px) {
+    .Synopsis { background-position: 63% center; }
+    .Header img { max-width: 65vw; height: auto; }
+}

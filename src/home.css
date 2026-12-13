@@ -1,0 +1,36 @@
+.portfolio {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: #f4f5f1;
+    color: #132633;
+}
+.portfolioIntro {
+    padding: clamp(40px, 7vw, 110px);
+    background: linear-gradient(180deg, #05111be6, #05111b9e 60%, transparent), url('./forecast-terrain.png') 70% bottom / cover #05111b;
+    color: #fff;
+}
+.portfolioIntro p { max-width: 34ch; margin-top: 0; line-height: 1.6; }
+.projectList { padding: 24px clamp(24px, 4vw, 72px); align-self: center; }
+.projectRow { display: flex; gap: 1.25rem; padding: 21px 0; border-bottom: 1px solid #c7cec9; }
+.projectRow:last-child { border-bottom: 0; }
+.projectRow > svg { color: #406479; margin-top: 2px; }
+.projectRow h2 { margin: 3px 0 5px; font-size: 1.6rem; }
+.projectList a { color: inherit; text-decoration-color: #ae7348; text-underline-offset: 4px; }
+.projectRow p { margin: 0; line-height: 1.45; font-size: .95rem; }
+.projectRow .projectField { font-size: .72rem; letter-spacing: .1em; font-weight: 700; text-transform: uppercase; color: #535f65; }
+@media (max-width: 760px) {
+    .portfolio { grid-template-columns: 1fr; }
+    .portfolioIntro { padding: 44px 26px; }
+    .portfolioIntro p { margin-bottom: 7px; }
+}
+
+.projectRow > svg { flex-shrink: 0; }
+.projectRowBody { flex: 1; min-width: 0; }
+
+.predictiveList { max-width: 760px; margin-inline: auto; padding-inline: 16px; }
+.metricList { padding: 0 clamp(10px, 2vw, 24px); }
+.metricList .DashboardRow { gap: 12px; font-size: .95rem; line-height: 1.6; }
+.metricList .DashboardRow span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.Dashboard:has(.projectRow) { color: #132633; }
+.Dashboard:has(.projectRow):not(.Sports) { background: #f4f5f1; }

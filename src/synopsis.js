@@ -1,12 +1,10 @@
 import './index.css';
 
-// Text block half of page
-function Synopsis() {
+export default function Synopsis() {
     return (
         <section className="Synopsis">
-            <h1>"You can not read the future without reading the past."</h1>
+            <h1>You can not see the future <em>without seeing the past.</em></h1>
+            <a href="#Securities">Explore the Algorithm <span aria-hidden="true">↘</span></a>
         </section>
-    )
+    );
 }
-
-export default Synopsis;

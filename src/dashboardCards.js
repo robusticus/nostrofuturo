@@ -1,3 +1,5 @@
+import ProjectRow from './ProjectRow';
+import { Timeline, Tune, ShowChart } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 
 import FetchLib from './fetchLib';
@@ -20,8 +22,8 @@ function DashboardCards() {
     }, [cardData]);
 
     return (
-        <section className="DashboardCardContainer SmallText">
-            <div className="DashboardCard">
+        <section className="metricList">
+            <ProjectRow icon={Timeline} title="Trading status">
                 <div className="DashboardRow">
                     <span>Last Status:</span><span>{cardData.Status}</span>
                 </div>
@@ -31,8 +33,8 @@ function DashboardCards() {
                 <div className="DashboardRow"> 
                     <span>Current Direction:</span><span>{cardData.CurrentDirection}</span>
                 </div>
-            </div>
-            <div className="DashboardCard NoMobileTopBorder">
+            </ProjectRow>
+            <ProjectRow icon={Tune} title="Strategy">
                 <div className="DashboardRow">
                     <span>Algorithm:</span><span>{cardData.Algorithm}</span>
                 </div>
@@ -42,8 +44,8 @@ function DashboardCards() {
                 <div className="DashboardRow">
                     <span>Initial Outlay:</span><span>{cardData.InitialOutlay}</span>
                 </div>
-            </div>
-            <div className="DashboardCard NoMobileTopBorder">
+            </ProjectRow>
+            <ProjectRow icon={ShowChart} title="Returns">
                 <div className="DashboardRow">
                     <span>Years/Months:</span><span>{DateLib.numMonths(cardData.FirstTradeDate)}</span>
                 </div>
@@ -53,9 +55,10 @@ function DashboardCards() {
                 <div className="DashboardRow">
                     <span>Return %:</span><span><b>{cardData.TotalReturnPct}</b></span>
                 </div>
-            </div>
+            </ProjectRow>
         </section>
     )
 }
 
 export default DashboardCards;
+
