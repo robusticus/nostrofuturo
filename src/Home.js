@@ -7,7 +7,7 @@ const projects = [
     { name: 'Predictive AI', field: 'Automated Trading', Icon: ShowChart, description: 'Using historical data to maximize trading strategies within financial, sports and art markets.' },
     { name: 'ModelDrive', field: 'Local AI inference', Icon: MemoryOutlined, description: 'Off grid, private, unlimited, frontier level local Gen AI inference at up to 30x less cost.' },
     { name: 'RadBotz', field: 'Automated homesteading', Icon: TerrainOutlined, description: 'Automated home building and homestead establishment with robotics.' },
-    { name: 'nanoMoto', field: 'Nanomaterial electric propulsion', Icon: ElectricBoltOutlined, description: 'Nanomaterial propulstion up to 10x more efficient.' },
+    { name: 'nanoMoto', field: 'Nanomaterial electric propulsion', Icon: ElectricBoltOutlined, description: 'Nanomaterial propulsion up to 10x more efficient.' },
     { name: 'RuneLore', field: 'Online living virtual worlds', Icon: PublicOutlined, description: 'Shared digital worlds that evolve alongside the people who inhabit them.' },
 ];
 

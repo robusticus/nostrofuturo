@@ -68,7 +68,7 @@ function PathCastAppBar() {
             </IconButton>
             <Box sx={{ display: { xs: 'none', sm: 'none', lg: 'flex' } }}>
             {navItems.map(([item, href]) => (
-                <Button key={item} sx={{ color: 'black' }} href={href}>
+                <Button key={item} sx={{ color: 'black', textTransform: 'none' }} href={href}>
                 {item}
                 </Button>
             ))}
