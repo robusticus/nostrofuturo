@@ -266,7 +266,8 @@ body { margin: 0; color: #162838; }
 .Dashboard { padding-block: 36px; background-color: #edf2f6; }
 .DashboardHeader h2 { font-size: clamp(29px, 3vw, 48px); line-height: 1.1; margin-top: 0; }
 .DashboardHeader h3 { font-size: 1rem; font-weight: 450; margin: 14px auto 28px; max-width: 75ch; }
-.Dashboard.Sports { background-color: var(--header-background); }
+.Dashboard.Sports { background-color: #000; color: #fff; }
+.Sports .projectRow > svg { color: inherit; }
 .Consulting { background-color: #cbd9e4; }
 .DashboardCardContainer { background: transparent; border-color: transparent; }
 .DashboardCard, .ChartContainerInner { background: white; border: 1px solid #c4d2de; border-radius: 8px; }
