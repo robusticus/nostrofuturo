@@ -28,3 +28,7 @@ build/static/js/main.b669f081.chunk.js
 build/static/js/main.b669f081.chunk.js.map
 build/static/js/runtime-main.d6273e84.js
 build/static/js/runtime-main.d6273e84.js.map
+
+# Private investment materials and document preparation files
+/outputs/PathCastAI/
+/outputs/.prep/
