@@ -28,7 +28,7 @@ function tradeSlope(data, i) {
     return before * after > 0 ? 2 * before * after / (before + after) : 0;
 }
 
-function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
+function draw(canvas, data, position, windowSize, levels, pointer, tooltip, axisEnd) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const ratio = window.devicePixelRatio || 1;
     if (!w || !h) return;
@@ -39,6 +39,10 @@ function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    if (position === 0 && axisEnd > 0) {
+        tooltip.hidden = true;
+        return;
+    }
 
     const start = windowSize ? Math.max(0, position - windowSize + 1) : 0;
     const value = i => {
@@ -53,7 +57,7 @@ function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
     const label = v => '$' + ticks.format(v);
     const left = 42 + ctx.measureText('$000,000').width;
     const right = w - 32, bottom = h - 36;
-    const x = i => left + (right - left) * (i - start) / (position - start || 1);
+    const x = i => left + (right - left) * (i - start) / (axisEnd - start || 1);
     const y = v => bottom - (bottom - 78) * (v - low) / (high - low || 1);
     const last = value(position);
     ctx.textAlign = 'left';
@@ -83,7 +87,7 @@ function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
     ctx.textAlign = 'center';
     // Keep each date attached to its trade as the timeline moves.
     let stride = 1;
-    while (stride < data.length && (right - left) * stride < 72 * (position - start)) stride *= 2;
+    while (stride < data.length && (right - left) * stride < 72 * (axisEnd - start)) stride *= 2;
     for (let i = Math.ceil(start / stride) * stride; i <= position; i += stride) {
         ctx.fillText(data[i].x, x(i), bottom + 22);
     }
@@ -113,12 +117,12 @@ function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
     ctx.fill();
 
     if (!pointer || pointer.y < 56 || pointer.y > bottom + 10 ||
-        pointer.x < left - 10 || pointer.x > right + 10) {
+        pointer.x < left - 10 || pointer.x > x(position) + 10) {
         tooltip.hidden = true;
         return;
     }
     // Snap to recorded trades, excluding interpolated endpoints during playback.
-    const nearest = Math.round(start + (pointer.x - left) * (position - start) / (right - left));
+    const nearest = Math.round(start + (pointer.x - left) * (axisEnd - start) / (right - left));
     const index = Math.max(Math.ceil(start), Math.min(Math.floor(position), nearest));
     const trade = data[index];
     const px = x(index), py = y(trade.y);
@@ -133,21 +137,26 @@ function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
     tooltip.style.top = (py < 110 ? py + 12 : py - tooltip.offsetHeight - 12) + 'px';
 }
 
-export default function CanvasChart({ data, end, windowSize, playing, duration }) {
+export default function CanvasChart({ data, end, windowSize, playing, duration, opening, onOpened }) {
     const ref = useRef(null);
     const tooltip = useRef(null);
     const pointer = useRef(null);
     const previous = useRef(end);
+    const openingProgress = useRef(0);
     useLayoutEffect(() => {
         const canvas = ref.current;
         const from = previous.current;
         previous.current = end;
-        const animate = playing && end === from + 1;
+        if (!opening) openingProgress.current = 0;
+        const initial = openingProgress.current;
+        const animate = playing && (opening || end === from + 1);
         const start = performance.now();
         let frame, position = end;
         const first = windowSize ? Math.max(0, end - windowSize + 1) : 0;
         const levels = tradeScale(data, animate && first ? first - 1 : first, end);
-        const paint = () => draw(canvas, data, position, windowSize, levels, pointer.current, tooltip.current);
+        // Keep the initial eight trades on a fixed axis until the line reaches the right edge.
+        const paint = () => draw(canvas, data, position, windowSize, levels, pointer.current,
+            tooltip.current, opening ? end : position);
         function hover(event) {
             pointer.current = event.type === 'pointerleave' ? null : { x: event.offsetX, y: event.offsetY };
             paint();
@@ -155,10 +164,17 @@ export default function CanvasChart({ data, end, windowSize, playing, duration }
         canvas.addEventListener('pointermove', hover);
         canvas.addEventListener('pointerleave', hover);
         function tick() {
-            const progress = animate ? Math.min(1, (performance.now() - start) / duration) : 1;
-            position = progress === 1 ? end : from + progress;
+            const elapsed = performance.now() - start;
+            if (opening) {
+                if (playing) openingProgress.current = Math.min(1, initial + elapsed / (2 * duration));
+                position = end * openingProgress.current;
+            } else {
+                position = animate ? Math.min(end, from + elapsed / duration) : end;
+            }
             paint();
-            if (progress < 1) frame = requestAnimationFrame(tick);
+            if (!animate) return;
+            if (position < end) frame = requestAnimationFrame(tick);
+            else if (opening) onOpened();
         }
         tick();
         const observer = new ResizeObserver(paint);
@@ -169,7 +185,7 @@ export default function CanvasChart({ data, end, windowSize, playing, duration }
             observer.disconnect();
             cancelAnimationFrame(frame);
         };
-    }, [data, end, windowSize, playing, duration]);
+    }, [data, end, windowSize, playing, duration, opening, onOpened]);
     return <div className="tradePlot">
         <canvas ref={ref} role="img" aria-label={data[end].x + ' ' + tradeAmount(data[end].y)} />
         <span role="tooltip" hidden ref={tooltip} />

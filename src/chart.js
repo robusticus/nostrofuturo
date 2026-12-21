@@ -12,6 +12,7 @@ class Chart extends Component {
 
     state = {
         currentFrame: 0,
+        opening: true,
         isRunning: false,
         windowed: true,
         chartData: [],
@@ -100,16 +101,23 @@ class Chart extends Component {
 
         const { currentFrame, chartData } = this.state;
         const restart = currentFrame >= chartData.length - this.frameSize;
-        this.setState({ isRunning: true, currentFrame: restart ? 0 : currentFrame }, this.startTimer);
+        const opening = restart || this.state.opening;
+        this.setState({ isRunning: true, opening, currentFrame: restart ? 0 : currentFrame },
+            opening ? undefined : this.startTimer);
+    };
+
+    finishOpening = () => {
+        if (this.state.isRunning && this.state.opening) this.nextFrame();
     };
 
     nextFrame = () => {
         const { currentFrame, chartData } = this.state;
         if (currentFrame < chartData.length - this.frameSize) {
-            this.setState({ currentFrame: currentFrame + 1 });
+            this.setState({ currentFrame: currentFrame + 1, opening: false },
+                this.state.opening && this.state.isRunning ? this.startTimer : undefined);
         } else {
             this.stopTimer();
-            this.setState({ isRunning: false });
+            this.setState({ isRunning: false, opening: false });
         }
     };
 
@@ -117,7 +125,7 @@ class Chart extends Component {
         currentFrame: Math.max(0, currentFrame - 1),
     }));
 
-    sliderChange = (_event, currentFrame) => this.setState({ currentFrame });
+    sliderChange = (_event, currentFrame) => this.setState({ currentFrame, opening: false });
 
     render() {
         const { currentFrame, isRunning, chartData, windowed } = this.state;
@@ -138,6 +146,8 @@ class Chart extends Component {
                         </div>
                         {chartData.length > 0 && <CanvasChart data={chartData}
                             end={end}
+                            opening={this.state.opening}
+                            onOpened={this.finishOpening}
                             windowSize={windowed ? this.frameSize : 0}
                             playing={isRunning} duration={this.TIMER_INTERVAL} />}
                     </section>
