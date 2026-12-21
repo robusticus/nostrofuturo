@@ -18,6 +18,16 @@ function tradeScale(data, start, end) {
     return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
 }
 
+// Horizontal tangents at reversals keep peaks and troughs at the recorded trades.
+function tradeSlope(data, i) {
+    const k = Math.floor(i);
+    if (i !== k) return data[k + 1].y - data[k].y;
+    if (!k || k === data.length - 1) return 0;
+    const before = data[k].y - data[k - 1].y;
+    const after = data[k + 1].y - data[k].y;
+    return before * after > 0 ? 2 * before * after / (before + after) : 0;
+}
+
 function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const ratio = window.devicePixelRatio || 1;
@@ -78,7 +88,16 @@ function draw(canvas, data, position, windowSize, levels, pointer, tooltip) {
         ctx.fillText(data[i].x, x(i), bottom + 22);
     }
     const line = new Path2D();
-    points.forEach(i => line.lineTo(x(i), y(value(i))));
+    line.moveTo(x(start), y(value(start)));
+    for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        const handle = (b - a) * 0.2;
+        line.bezierCurveTo(
+            x(a + handle), y(value(a) + handle * tradeSlope(data, a)),
+            x(b - handle), y(value(b) - handle * tradeSlope(data, b)),
+            x(b), y(value(b))
+        );
+    }
     const area = new Path2D(line);
     area.lineTo(x(position), bottom);
     area.lineTo(left, bottom);
