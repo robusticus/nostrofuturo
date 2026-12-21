@@ -161,7 +161,6 @@ class Chart extends Component {
                             {!isRunning && <PlayArrow />}
                             {isRunning && <Stop />}
                         </button>
-                        {chartData.length > 0 && <strong>{chartData[end].x} · {currentFrame + 1} / {last + 1}</strong>}
                         <button onClick={this.nextFrame} disabled={isRunning || currentFrame === last} title="Next">
                             <SkipNext />
                         </button>

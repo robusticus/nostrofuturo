@@ -6,7 +6,3 @@
 .tradeControls select { color: #162838; background: white; margin-left: auto; padding: 6px; border: 1px solid #507285; border-radius: 6px; }
 .tradePlot canvas { display: block; width: 100%; height: 300px; }
 .tradingChart .ChartButtonBar { margin: 12px auto; width: 96%; align-items: center; flex-wrap: wrap; gap: 6px; }
-.tradingChart strong { font: 500 14px system-ui; font-variant-numeric: tabular-nums; }
-@media (max-width: 880px) {
-    .tradingChart strong { order: 1; width: 100%; text-align: center; }
-}
