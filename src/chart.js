@@ -2,22 +2,19 @@ import { Component, createRef } from 'react';
 
 import Slider from '@mui/material/Slider';
 import { PlayArrow, SkipNext, SkipPrevious, Stop } from '@mui/icons-material';
-import ReactECharts from 'echarts-for-react';
 
+import CanvasChart from './CanvasChart';
 import FetchLib from './fetchLib';
 
-// Chart component that wraps 3rd party
 class Chart extends Component {
-    TIMER_INTERVAL = 250;
+    TIMER_INTERVAL = 500;
     frameSize = 8;
 
     state = {
         currentFrame: 0,
-        maxFrame: 10,
         isRunning: false,
+        windowed: true,
         chartData: [],
-        chartViewX: [],
-        chartViewY: [],
     };
 
     interval = null;
@@ -53,7 +50,10 @@ class Chart extends Component {
         fetch(resultsURL)
             .then(response => response.json())
             .then(data => {
-                this.setState({ maxFrame: data.length, chartData: data });
+                if (!data.length) throw new Error();
+                this.setState({ chartData: data });
+            }).catch(() => {
+                this.setState({ failed: true });
             });
     };
 
@@ -98,117 +98,71 @@ class Chart extends Component {
             return;
         }
 
-        // Advance the frame when resuming in the middle to avoid a lag.
-        const { currentFrame, maxFrame } = this.state;
-        const advanceFrame = currentFrame > 0 && currentFrame !== maxFrame - this.frameSize
-            ? currentFrame + 1
-            : 0;
-
-        this.setFrame(advanceFrame, () => {
-            this.setState({ isRunning: true }, this.startTimer);
-        });
+        const { currentFrame, chartData } = this.state;
+        const restart = currentFrame >= chartData.length - this.frameSize;
+        this.setState({ isRunning: true, currentFrame: restart ? 0 : currentFrame }, this.startTimer);
     };
 
-    nextFrame = () => this.moveFrame(1);
-
-    previousFrame = () => {
-        if (this.state.currentFrame > 0) {
-            this.moveFrame(-1);
+    nextFrame = () => {
+        const { currentFrame, chartData } = this.state;
+        if (currentFrame < chartData.length - this.frameSize) {
+            this.setState({ currentFrame: currentFrame + 1 });
+        } else {
+            this.stopTimer();
+            this.setState({ isRunning: false });
         }
     };
 
-    moveFrame = frameDelta => {
-        const { currentFrame, maxFrame, isRunning } = this.state;
+    previousFrame = () => this.setState(({ currentFrame }) => ({
+        currentFrame: Math.max(0, currentFrame - 1),
+    }));
 
-        if (isRunning) {
-            if (currentFrame < maxFrame - this.frameSize) {
-                this.setFrame(currentFrame + frameDelta);
-            } else {
-                this.stopTimer();
-                this.setState({ isRunning: false });
-            }
-            return;
-        }
-
-        const maxStartFrame = Math.max(0, maxFrame - this.frameSize);
-        const nextFrame = Math.min(maxStartFrame, Math.max(0, currentFrame + frameDelta));
-        this.setFrame(nextFrame);
-    };
-
-    setFrame = (value, callback) => {
-        const { chartData } = this.state;
-        const visibleData = chartData.slice(value, value + this.frameSize);
-
-        this.setState({
-            currentFrame: value,
-            chartViewX: visibleData.map(item => item.x),
-            chartViewY: visibleData.map(item => item.y),
-        }, callback);
-    };
-
-    sliderChange = (_event, newValue) => {
-        if (!this.state.isRunning) {
-            this.setFrame(newValue);
-        }
-    };
+    sliderChange = (_event, currentFrame) => this.setState({ currentFrame });
 
     render() {
-        const { currentFrame, isRunning, chartViewX, chartViewY, chartData } = this.state;
-        const chartOptions = {
-            xAxis: {
-                type: 'category',
-                boundaryGap: false,
-                data: chartViewX,
-                animation: 0,
-                animationDuration: 0,
-            },
-            yAxis: {
-                type: 'value',
-                boundaryGap: false,
-                animation: 0,
-                animationDuration: 0,
-                axisLabel: {
-                    formatter: params => `$${new Intl.NumberFormat('en-US').format(params)}`,
-                },
-            },
-            series: {
-                type: 'line',
-                smooth: false,
-                areaStyle: { color: 'rgb(255, 158, 68)' },
-                data: chartViewY,
-                symbolSize: 0,
-            },
-            animationDuration: 0,
-            animationDurationUpdate: 0,
-            animationEasing: 'circularOut',
-        };
+        const { currentFrame, isRunning, chartData, windowed } = this.state;
+        const last = Math.max(0, chartData.length - this.frameSize);
+        const end = Math.min(chartData.length - 1, currentFrame + this.frameSize - 1);
+        if (this.state.failed) return <p>Unable to load trading results. Please reload to retry.</p>;
 
         return (
-            <section className="DashboardCardContainer Wide" ref={this.chartContainerRef}>
+            <section className="DashboardCardContainer tradingChart" ref={this.chartContainerRef}>
                 <div className="ChartContainer">
                     <section className="ChartContainerInner">
-                        <ReactECharts option={chartOptions} />
+                        <div className="tradeControls">
+                            <select aria-label="Trade history" value={windowed ? "window" : "all"}
+                                onChange={e => this.setState({ windowed: e.target.value === "window" })}>
+                                <option value="all">Full history</option>
+                                <option value="window">Last 8 trades</option>
+                            </select>
+                        </div>
+                        {chartData.length > 0 && <CanvasChart data={chartData}
+                            end={end}
+                            windowSize={windowed ? this.frameSize : 0}
+                            playing={isRunning} duration={this.TIMER_INTERVAL} />}
                     </section>
-                    <section className="ChartButtonBar ">
+
+                    <section className="ChartButtonBar">
                         <Slider
                             onChange={this.sliderChange}
                             track={false}
                             value={currentFrame}
-                            aria-labelledby="trade dates"
+                            aria-label="Trade dates" disabled={isRunning || !last}
                             marks
                             min={0}
-                            max={chartData.length > this.frameSize ? chartData.length - this.frameSize : chartData.length}
+                            max={last || 1}
                         />
                     </section>
-                    <section className="ChartButtonBar ">
-                        <button onClick={this.previousFrame} disabled={isRunning} title="Previous">
+                    <section className="ChartButtonBar">
+                        <button onClick={this.previousFrame} disabled={isRunning || currentFrame === 0} title="Previous">
                             <SkipPrevious />
                         </button>
-                        <button onClick={this.startStop} title={isRunning ? 'Stop' : 'Play'}>
+                        <button disabled={!last} onClick={this.startStop} title={isRunning ? 'Stop' : 'Play'}>
                             {!isRunning && <PlayArrow />}
                             {isRunning && <Stop />}
                         </button>
-                        <button onClick={this.nextFrame} disabled={isRunning} title="Next">
+                        {chartData.length > 0 && <strong>{chartData[end].x} · {currentFrame + 1} / {last + 1}</strong>}
+                        <button onClick={this.nextFrame} disabled={isRunning || currentFrame === last} title="Next">
                             <SkipNext />
                         </button>
                     </section>

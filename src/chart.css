@@ -1,0 +1,12 @@
+.DashboardCardContainer.tradingChart { min-width: 0; padding-inline: clamp(8px, 2vw, 30px); }
+.tradingChart .ChartContainerInner { padding: 0; overflow: hidden; }
+.tradeControls { display: flex; align-items: center; justify-content: space-between; margin: 0 18px; height: 56px; font: 600 16px system-ui; border-bottom: 1px solid #8aa7bd44; }
+.tradePlot { position: relative; }
+.tradePlot span { position: absolute; pointer-events: none; background: #162838; color: white; padding: 7px 10px; font: 13px system-ui; border-radius: 6px; white-space: nowrap; }
+.tradeControls select { color: #162838; background: white; margin-left: auto; padding: 6px; border: 1px solid #507285; border-radius: 6px; }
+.tradePlot canvas { display: block; width: 100%; height: 300px; }
+.tradingChart .ChartButtonBar { margin: 12px auto; width: 96%; align-items: center; flex-wrap: wrap; gap: 6px; }
+.tradingChart strong { font: 500 14px system-ui; font-variant-numeric: tabular-nums; }
+@media (max-width: 880px) {
+    .tradingChart strong { order: 1; width: 100%; text-align: center; }
+}
