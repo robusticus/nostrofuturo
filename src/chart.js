@@ -7,7 +7,7 @@ import CanvasChart from './CanvasChart';
 import FetchLib from './fetchLib';
 
 class Chart extends Component {
-    TIMER_INTERVAL = 500;
+    TIMER_INTERVAL = 1000;
     frameSize = 8;
 
     state = {
